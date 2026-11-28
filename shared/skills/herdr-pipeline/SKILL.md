@@ -7,8 +7,8 @@ source: shared/skills/herdr-pipeline/SKILL.md
 
 # herdr-pipeline
 
-> **Quem usa esta skill:** somente o Claude que orquestra, ou seja, a sessão
-> principal com o modelo Opus. Se você é o **executor** (OpenCode) ou um
+> **Quem usa esta skill:** somente o agente que orquestra, ou seja, a sessão
+> principal com o modelo Opus. Se você é o **executor**) ou um
 > **subagente** (Haiku, Sonnet), **não siga esta skill**. Siga apenas o pedido
 > que recebeu.
 

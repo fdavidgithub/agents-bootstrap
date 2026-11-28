@@ -83,9 +83,10 @@ Esta skill implementa a tabela "Distribuição de Papéis entre Modelos" do
 4.  Leia a issue (`gh issue view <n>`) e escreva spec, plano e handoff na
     worktree, onde o projeto guarda esses documentos.
 5.  Commit (sem trailer de sessão), push e abertura da PR com a skill
-    `github`. **Quem planeja escreve o trailer:** a última linha do corpo da
-    PR é `claude-session: <id-da-sessão-do-orquestrador>`. O handoff informa
-    esse ID e diz que ele deve ser mantido.
+    `github`. **Quem planeja escreve o trailer:** o corpo da PR termina com
+    `claude-session: <id-da-sessão-do-orquestrador>` seguido de
+    `source: <owner>/<repositorio-da-sessão-do-orquestrador>` (última linha).
+    O handoff informa esses valores e diz que eles devem ser mantidos.
 6.  Vincule a issue e a PR à worktree e marque o andamento no card:
 
     ```bash
@@ -160,7 +161,7 @@ Regras:
 - escreva os testes junto com o código e rode-os durante o trabalho;
 - faça commits na branch atual, sem trailer de sessão;
 - não faça push, não abra nem edite PR, não faça merge;
-- não altere o trailer da PR (claude-session: <id>): ele pertence a quem planejou;
+- não altere o trailer da PR (claude-session: <id> e source: <repo>): ele pertence a quem planejou;
 - não atualize a versão do projeto: isso é feito em outra etapa.
 
 Ao terminar, encerre a Task com worker_done, como manda o preâmbulo da
@@ -272,8 +273,8 @@ usuário.
 2.  `git -C <worktree> push`.
 3.  Atualize o corpo da PR (`gh pr edit --body-file <arquivo>`) com o resumo da
     implementação, a versão nova e o plano de testes executado. **O trailer
-    `claude-session: <id>` de quem planejou continua como a última linha, sem
-    alteração.**
+    de quem planejou (`claude-session: <id>` seguido de `source: <repo>`)
+    continua no final do corpo, sem alteração.**
 4.  Marque o card para revisão:
 
     ```bash

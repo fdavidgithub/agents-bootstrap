@@ -17,11 +17,13 @@ gh issue create --title "título" --body "$(cat <<'EOF'
 descrição
 
 <agente>-session: <id-da-sessao>
+source: <owner>/<repositorio-da-sessao>
 EOF
 )"
 ```
 
-O corpo da issue termina com o trailer da sessão do agente (ver abaixo).
+O corpo da issue termina com o trailer da sessão do agente e o repositório de
+origem da sessão (ver abaixo).
 
 ## Implementar uma issue
 
@@ -44,18 +46,20 @@ gh pr create --base develop --title "título" --body "$(cat <<'EOF'
 - [ ] ...
 
 <agente>-session: <id-da-sessao>
+source: <owner>/<repositorio-da-sessao>
 EOF
 )"
 ```
 
 A PR tem a `develop` como base (`--base develop`) e termina com o trailer da
-sessão do agente.
+sessão do agente e o repositório de origem da sessão (ver abaixo).
 
 ## Trailer com a sessão do agente
 
 O final do corpo da PR **e da issue** contém, como trailer, a sessão do agente
-que a gerou: última linha do corpo, separada do texto por uma linha em branco,
-no padrão `<agente>-session: <id>`, com `<agente>` em minúsculas.
+que a gerou, separada do texto por uma linha em branco, no padrão
+`<agente>-session: <id>`, com `<agente>` em minúsculas, seguida da linha
+`source:` (ver abaixo), que é a última linha do corpo.
 
 Exemplos de prefixo: `claude-session`, `codex-session`, `opencode-session`.
 
@@ -69,7 +73,32 @@ Exemplo de corpo de PR:
 - [x] npm test
 
 claude-session: 2467180b-b4fd-4294-be5f-41e9cbc3c40a
+source: <owner>/meu-repositorio
 ```
+
+### Repositório de origem da sessão
+
+A issue ou a PR pode ser criada em um repositório diferente daquele em que a
+sessão roda (ex.: uma issue do `uduu-orders` aberta a partir de uma sessão no
+`uduu`). Como o agente grava a sessão vinculada ao diretório em que ela roda, o
+trailer traz também a linha `source:` com o repositório **da sessão** (não o da
+issue ou da PR), logo após a linha `<agente>-session:`:
+
+```text
+## Contexto
+- ...
+
+claude-session: f7703778-90ea-4a1c-8160-c923ece479f9
+source: <owner>/uduu
+```
+
+-   `source` usa o formato `<owner>/<repositorio>` do GitHub, obtido no
+    diretório de trabalho da sessão com
+    `gh repo view --json nameWithOwner -q .nameWithOwner`.
+-   Se o diretório da sessão não for um repositório GitHub, use o caminho
+    absoluto desse diretório.
+-   Inclua `source` mesmo quando a issue ou a PR é criada no próprio
+    repositório da sessão.
 
 Regras:
 

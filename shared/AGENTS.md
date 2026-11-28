@@ -112,8 +112,16 @@ Regras:
 -   A documentação e a execução dos testes automatizados são feitas pelo Claude com o modelo Haiku.
 -   Quando houver planejamento, a orquestração dessas etapas (disparo do
     OpenCode, verificação, documentação, revisão, correções e atualização da
-    PR) segue a skill `herdr-pipeline`, usada somente pelo Claude que
-    orquestra. O executor (OpenCode) e os subagentes não a utilizam.
+    PR) segue a skill do programa em que a sessão está rodando, usada somente
+    pelo Claude que orquestra. O executor (OpenCode) e os subagentes não a
+    utilizam. Antes de iniciar, identifique o programa:
+    -   **Orca**: existem variáveis de ambiente `ORCA_*` (por exemplo
+        `ORCA_AGENT_SESSION_ID` ou `ORCA_CLI_COMMAND`) e o comando `orca`
+        está disponível. Use a skill `orca-pipeline`.
+    -   **herdr**: não há variáveis `ORCA_*` e o comando `herdr-core` está
+        disponível. Use a skill `herdr-pipeline`.
+    -   Se nenhum dos dois for identificado, pergunte ao usuário qual
+        programa está em uso antes de orquestrar.
 
 ### Exceção: implementação sem planejamento prévio
 

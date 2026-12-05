@@ -137,6 +137,19 @@ Sem planejamento, o Claude implementa diretamente, escolhendo o modelo pela comp
 
 ------------------------------------------------------------------------
 
+## Projetos Python
+
+Sempre que o projeto for em Python, leia o arquivo `.envrc` na raiz do
+repositório para descobrir o caminho do ambiente virtual (venv) antes de
+executar qualquer comando Python (testes, scripts, instalação de
+dependências). Use o interpretador e as ferramentas desse venv, nunca o
+Python do sistema.
+
+Se não encontrar o `.envrc` nem um venv no repositório, pergunte ao
+usuário qual venv usar. Não crie um venv automaticamente.
+
+------------------------------------------------------------------------
+
 ## Quando a Documentação Estiver Ausente
 
 Se a documentação não especificar um padrão:

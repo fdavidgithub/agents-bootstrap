@@ -8,11 +8,31 @@ Ao inicializar um repositório com este bootstrap, são criados:
 
 - `.agents-bootstrap/` — arquivos gerenciados (não versionados): `AGENTS.md`, `skills/`
 - `AGENTS.md` — symlink para `.agents-bootstrap/AGENTS.md` (não versionado)
-- Pastas ocultas de configuração (ex.: `.claude/`), copiadas de `config/<tool>/` — não versionadas
+- Pastas ocultas de configuração (`.claude/`, `.codex/`, `.grok/`, `.kilo/`, `.cursor/`), copiadas de `config/<tool>/` — não versionadas
+- Symlinks de skills apontando para `.agents-bootstrap/skills` — um por ferramenta: `.claude/skills`, `.agents/skills`, `.grok/skills`, `.kilo/skills` — não versionados
 - `opencode.json` — copiado de `config/opencode/` para a **raiz** do projeto (não em `.opencode/`), pois é onde o opencode lê a config do projeto — não versionado
 - `docs/guidelines/` — templates de documentação do projeto (versionados)
 - `docs/application/version.md` — versão do projeto (Semantic Versioning) e histórico de incrementos MINOR/MAJOR, mantido pelo agente (versionado)
 - Hook `post-merge` — executa `agents.sh sync` automaticamente após `git pull`
+
+## Ferramentas suportadas
+
+Todas leem o `AGENTS.md` da raiz. As skills vêm sempre de `shared/skills` (distribuídas em `.agents-bootstrap/skills`): `scripts/link_skills.sh` cria, para cada ferramenta, um symlink próprio para essa pasta. Nenhuma ferramenta depende da pasta de outra.
+
+| Ferramenta  | Instruções | Link de skills (→ `.agents-bootstrap/skills`) | Config do projeto (origem → destino)                      |
+| ----------- | ---------- | ----------------------------------------- | --------------------------------------------------------- |
+| Claude Code | `CLAUDE.md` → `AGENTS.md` | `.claude/skills`               | `config/claude/` → `.claude/` (`settings.json`)           |
+| OpenCode    | `AGENTS.md` | `.agents/skills`                         | `config/opencode/opencode.json` → `opencode.json`         |
+| Codex       | `AGENTS.md` | `.agents/skills`                         | `config/codex/` → `.codex/` (`rules/default.rules`)       |
+| Grok Build  | `AGENTS.md` | `.grok/skills`                           | `config/grok/` → `.grok/` (`config.toml`)                 |
+| Kilo Code   | `AGENTS.md` | `.kilo/skills`                           | `config/kilo/` → `.kilo/` (`kilo.json`)                   |
+
+As configs reproduzem a mesma política em cada ferramenta: bloquear `rm` e a leitura de `.env`. Ressalvas:
+
+- **Codex** só carrega `.codex/` (config e rules) em projetos marcados como confiáveis. Ele não tem regra para negar a leitura de arquivos, então ali só o `rm` fica bloqueado.
+- **Grok** só carrega skills, instruções e regras de projeto (`.grok/config.toml` e `.claude/settings.json`) em pastas confiáveis: aceite o trust ao abrir o `grok` no projeto pela primeira vez, ou use `--trust` no modo headless. Confira o que foi carregado com `grok inspect`.
+- **Grok e Kilo** também varrem `.agents/skills` (o Grok varre ainda `.claude/skills`). Como todos os links apontam para a mesma pasta, as skills se deduplicam pelo nome e prevalece a pasta da própria ferramenta (`.grok/skills`, `.kilo/skills`).
+- **Kilo Code** também lê o `opencode.json` legado da raiz. As duas configs são mescladas, e com o mesmo conteúdo não há conflito.
 
 ## Instalação do comando `agents.sh`
 

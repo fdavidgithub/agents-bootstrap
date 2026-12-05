@@ -1,0 +1,10 @@
+# Grok Build project config. Only [mcp_servers], [plugins] and [permission]
+# are read from the project; Grok reads /AGENTS.md natively and skills from
+# .agents/skills and .claude/skills.
+# Mirrors the deny rules from config/claude/settings.json.
+[permission]
+deny = [
+  "Bash(rm:*)",
+  "Read(.env)",
+  "Read(**/.env*)",
+]

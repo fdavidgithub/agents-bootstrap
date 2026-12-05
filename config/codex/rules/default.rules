@@ -1,0 +1,10 @@
+# Codex project rules (loaded only when the project is trusted).
+# Codex reads /AGENTS.md natively and skills from .agents/skills.
+# Mirrors the "Bash(rm:*)" deny from config/claude/settings.json.
+prefix_rule(
+    pattern = ["rm"],
+    decision = "forbidden",
+    justification = "Deleting files with rm is blocked in this project; ask the user to do it.",
+    match = ["rm file.txt", "rm -rf build"],
+    not_match = ["rmdir build"],
+)

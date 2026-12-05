@@ -5,9 +5,16 @@
 #
 # Usage: link_skills.sh   (run from the project root)
 #
-#   .claude/skills  -> ../.agents-bootstrap/skills   (Claude Code, opencode)
-#   .agents/skills  -> ../.agents-bootstrap/skills   (Codex and others)
+# Each tool gets its own link to the shared skills (a copy of shared/skills);
+# no tool depends on another tool's folder:
 #
+#   .claude/skills  -> ../.agents-bootstrap/skills   (Claude Code)
+#   .agents/skills  -> ../.agents-bootstrap/skills   (Codex, opencode)
+#   .grok/skills    -> ../.agents-bootstrap/skills   (Grok Build)
+#   .kilo/skills    -> ../.agents-bootstrap/skills   (Kilo Code)
+#
+# opencode uses .agents/skills because a .opencode/ folder makes it run
+# `bun install` on every startup (see sync_config.sh).
 # A real (non-symlink) skills folder is never replaced: it is skipped with a
 # warning.
 
@@ -20,7 +27,7 @@ TARGET="../${DIR}/skills"
 
 touch .gitignore
 
-for tool in .claude .agents; do
+for tool in .claude .agents .grok .kilo; do
     mkdir -p "$tool"
     link="$tool/skills"
 

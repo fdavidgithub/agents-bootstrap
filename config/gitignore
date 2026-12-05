@@ -1,4 +1,8 @@
 .claude
+.agents
+.codex
+.grok
+.kilo
 opencode.json
 .agents-bootstrap
 AGENTS.md

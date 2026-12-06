@@ -1,10 +1,16 @@
 # Grok Build project config. Only [mcp_servers], [plugins] and [permission]
 # are read from the project; Grok reads /AGENTS.md natively and skills from
 # .agents/skills and .claude/skills.
-# Mirrors the deny rules from config/claude/settings.json.
+# Mirrors the deny/allow rules from config/claude/settings.json.
+# .envrc is explicitly allowed: any agent may read it (venv path).
 [permission]
 deny = [
   "Bash(rm:*)",
   "Read(.env)",
-  "Read(**/.env*)",
+  "Read(**/.env)",
+  "Read(**/.env.*)",
+]
+allow = [
+  "Read(.envrc)",
+  "Read(**/.envrc)",
 ]

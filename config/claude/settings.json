@@ -3,7 +3,12 @@
     "deny": [
       "Bash(rm:*)",
       "Read(.env)",
-      "Read(**/.env*)"
+      "Read(**/.env)",
+      "Read(**/.env.*)"
+    ],
+    "allow": [
+      "Read(.envrc)",
+      "Read(**/.envrc)"
     ]
   }
 }

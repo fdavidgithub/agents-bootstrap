@@ -27,7 +27,7 @@ Todas leem o `AGENTS.md` da raiz. As skills vêm sempre de `shared/skills` (dist
 | Grok Build  | `AGENTS.md` | `.grok/skills`                           | `config/grok/` → `.grok/` (`config.toml`)                 |
 | Kilo Code   | `AGENTS.md` | `.kilo/skills`                           | `config/kilo/` → `.kilo/` (`kilo.json`)                   |
 
-As configs reproduzem a mesma política em cada ferramenta: bloquear `rm` e a leitura de `.env`. Ressalvas:
+As configs reproduzem a mesma política em cada ferramenta: bloquear `rm` e a leitura de `.env`/`.env.*`, e liberar explicitamente a leitura do `.envrc` para qualquer agente. Ressalvas:
 
 - **Codex** só carrega `.codex/` (config e rules) em projetos marcados como confiáveis. Ele não tem regra para negar a leitura de arquivos, então ali só o `rm` fica bloqueado.
 - **Grok** só carrega skills, instruções e regras de projeto (`.grok/config.toml` e `.claude/settings.json`) em pastas confiáveis: aceite o trust ao abrir o `grok` no projeto pela primeira vez, ou use `--trust` no modo headless. Confira o que foi carregado com `grok inspect`.

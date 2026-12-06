@@ -3,7 +3,8 @@
   "permission": {
     "read": {
       "*.env": "deny",
-      "*.env.*": "deny"
+      "*.env.*": "deny",
+      "*.envrc": "allow"
     },
     "edit": {
       "*.env": "deny",

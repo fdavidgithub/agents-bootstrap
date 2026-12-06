@@ -148,6 +148,9 @@ Python do sistema.
 Se não encontrar o `.envrc` nem um venv no repositório, pergunte ao
 usuário qual venv usar. Não crie um venv automaticamente.
 
+Qualquer agente está autorizado a ler o `.envrc`. A proibição de leitura
+vale só para `.env` e `.env.*`, não para o `.envrc`.
+
 ------------------------------------------------------------------------
 
 ## Quando a Documentação Estiver Ausente

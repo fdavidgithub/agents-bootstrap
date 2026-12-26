@@ -24,6 +24,8 @@ Esta skill implementa a tabela "Distribuição de Papéis entre Modelos" do
 -   O CLI do herdr é `~/.local/bin/herdr-core` (`herdr`/`hc` podem não estar no
     PATH). O serviço precisa estar no ar: `herdr-core server status`.
 -   O comando `opencode` precisa estar no PATH.
+-   `opencode models` precisa listar o modelo `opencode-go/deepseek-v4-pro`. Se
+    não listar, pare e avise o usuário.
 -   O OpenCode precisa poder editar arquivos e rodar comandos sem aprovação
     interativa, porque `opencode run` não tem tela para aprovar. Se a
     configuração do OpenCode tiver um bloco `permission` com `ask`, o executor
@@ -40,7 +42,7 @@ Esta skill implementa a tabela "Distribuição de Papéis entre Modelos" do
 | - | ----- | ---- | ------ |
 | 1 | Planejamento: worktree, linha de base dos testes, spec, plano, handoff, PR de docs | orquestrador | Opus |
 | 2 | Aprovação do plano | usuário | — |
-| 3 | Implementação | OpenCode via herdr | padrão configurado |
+| 3 | Implementação | OpenCode via herdr | `opencode-go/deepseek-v4-pro` |
 | 4 | Conferência da entrega | orquestrador | Opus |
 | 5 | Verificação dos testes | subagente | Haiku |
 | 6 | Documentação e versão | subagente | Haiku |
@@ -87,9 +89,13 @@ Dispare o OpenCode sem tela interativa, dentro da worktree:
 
 ```bash
 herdr-core run --bg --name impl-<issue> --cwd <worktree-absoluta> \
-  opencode run --title "issue <issue>" "<prompt do executor>"
+  opencode run --model opencode-go/deepseek-v4-pro \
+  --title "issue <issue>" "<prompt do executor>"
 ```
 
+-   Passe **sempre** `--model opencode-go/deepseek-v4-pro`, como manda o
+    `AGENTS.md`. Não omita a flag nem troque de modelo, mesmo se o disparo
+    falhar.
 -   `--name` precisa ser único entre os terminais vivos (`herdr-core ls`).
 -   Use `--outlive-parent` só se o usuário quiser poder fechar o Claude
     durante a implementação. Sem ele, o OpenCode morre junto com o

@@ -96,7 +96,7 @@ indicados abaixo (sempre a última versão disponível de cada modelo):
 | Etapa                                                        | Ferramenta | Modelo                       |
 | ------------------------------------------------------------ | ---------- | ---------------------------- |
 | Planejamento (especificação, plano e handoff)                | Claude     | Opus                         |
-| Implementação do que foi definido na especificação, no planejamento e no handoff | OpenCode   | Modelo padrão configurado    |
+| Implementação do que foi definido na especificação, no planejamento e no handoff | OpenCode   | `opencode-go/deepseek-v4-pro` |
 | Revisão do que foi implementado                              | Claude     | Sonnet                       |
 | Correções da implementação (a partir da revisão)             | Claude     | Sonnet                       |
 | Documentação                                                 | Claude     | Haiku                        |
@@ -107,7 +107,9 @@ Regras:
 -   O planejamento de uma tarefa é sempre feito pelo Claude com o modelo Opus.
 -   A implementação segue estritamente o que foi documentado pelo Claude/Opus
     na especificação, no planejamento e no handoff, e é executada pelo OpenCode
-    com o modelo configurado como padrão.
+    sempre com o modelo `opencode-go/deepseek-v4-pro`, informado explicitamente
+    no disparo (`--model`). Não use outro modelo nem dependa do padrão
+    configurado no OpenCode. Se ele não estiver disponível, pare e avise o usuário.
 -   A revisão e as correções decorrentes dela são feitas pelo Claude com o modelo Sonnet.
 -   A documentação e a execução dos testes automatizados são feitas pelo Claude com o modelo Haiku.
 -   Quando houver planejamento, a orquestração dessas etapas (disparo do

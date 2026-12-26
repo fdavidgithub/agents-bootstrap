@@ -28,6 +28,8 @@ Esta skill implementa a tabela "Distribuição de Papéis entre Modelos" do
     terminal do Orca). É assim que o Orca acorda o orquestrador quando o worker
     termina. Fora do Orca, pare e avise o usuário.
 -   `orca agent installed --json` precisa listar o id `opencode`.
+-   `orca agent models --agent opencode --json` precisa listar o modelo
+    `opencode-go/deepseek-v4-pro`. Se não listar, pare e avise o usuário.
 -   O OpenCode precisa poder editar arquivos e rodar comandos sem aprovação
     interativa. Se a configuração do OpenCode tiver um bloco `permission` com
     `ask`, o worker para num pedido que só uma pessoa pode responder.
@@ -49,7 +51,7 @@ Esta skill implementa a tabela "Distribuição de Papéis entre Modelos" do
 | - | ----- | ---- | ------ |
 | 1 | Planejamento: worktree, linha de base dos testes, spec, plano, handoff, PR de docs | orquestrador | Opus |
 | 2 | Aprovação do plano | usuário | — |
-| 3 | Implementação | OpenCode como worker do Orca | padrão configurado |
+| 3 | Implementação | OpenCode como worker do Orca | `opencode-go/deepseek-v4-pro` |
 | 4 | Conferência da entrega | orquestrador | Opus |
 | 5 | Verificação dos testes | subagente | Haiku |
 | 6 | Documentação e versão | subagente | Haiku |
@@ -119,6 +121,7 @@ no scratchpad da sessão, e inicie o worker **na worktree existente**:
 ```bash
 orca orchestration worker-start --environment local \
   --agent opencode \
+  --model opencode-go/deepseek-v4-pro \
   --worktree <seletor-worktree> \
   --task-title "issue <issue>: implementação" \
   --spec-file <arquivo-do-prompt> \
@@ -127,8 +130,9 @@ orca orchestration worker-start --environment local \
 
 -   Não passe `--name`, `--repo`, `--base-branch` nem `--setup`. Essas flags
     criam outra worktree, e a worktree já existe.
--   Não passe `--model`. O executor usa o modelo padrão configurado no
-    OpenCode, como manda o `AGENTS.md`.
+-   Passe **sempre** `--model opencode-go/deepseek-v4-pro`, como manda o
+    `AGENTS.md`. Não omita a flag nem troque de modelo, mesmo se o disparo
+    falhar.
 -   Guarde o `dispatch_id` do recibo. Se o recibo trouxer `next`, siga o que
     ele diz.
 -   Se o `worker-start` falhar, **não rode de novo**. Leia `failedStage`,

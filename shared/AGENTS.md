@@ -27,6 +27,7 @@ Consulte os seguintes documentos quando relevante:
 -   docs/guidelines/testing.md → diretrizes de testes
 -   docs/guidelines/database.md → estrutura do banco de dados e padrões de acesso
 -   docs/application/version.md → versão atual do projeto e histórico de incrementos MINOR/MAJOR
+-   docs/application/cost.md → custo estimado em tokens, gerado de docs/application/cost_usage.csv pela skill `application-cost` (não edite à mão)
 
 Se uma regra existir nesses documentos, ela deve ser seguida.
 Se alguma regra do projeto foi alterada, esses documentos devem ser atualizados para refletir a mudança.

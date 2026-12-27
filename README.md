@@ -93,6 +93,17 @@ além de `bash` e `awk`. Os scripts ficam dentro da skill e rodam sobre o
 diretório atual. Opções, leitura das métricas, limitações por linguagem e o
 relatório a produzir em `docs/application/health.md` estão no `SKILL.md`.
 
+## Custo da aplicação (tokens)
+
+A skill `shared/skills/application-cost` soma os tokens das sessões do Claude
+Code e do OpenCode de um projeto, incluindo subagentes e worktrees, e estima o
+custo. O histórico se acumula em `docs/application/cost_usage.csv`, e o
+relatório `docs/application/cost.md` é gerado a partir dele. Usa só `python3`,
+sem pacotes a instalar. Preços, regras do histórico e limitações estão no
+`SKILL.md`.
+
+Os testes rodam com `python3 -m unittest discover -s tests`.
+
 ## Estrutura do repositório
 
 | Pasta            | Papel                                                                        |
@@ -101,6 +112,7 @@ relatório a produzir em `docs/application/health.md` estão no `SKILL.md`.
 | `scripts/`       | Scripts executados a partir deste repositório, não distribuídos               |
 | `config/`        | Configurações por ferramenta, copiadas para a raiz do projeto                 |
 | `templates/`     | Templates de `docs/`, copiados apenas se ainda não existirem                  |
+| `tests/`         | Testes dos scripts das skills, não distribuídos                               |
 
 ## Fluxo recomendado
 

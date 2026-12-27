@@ -8,13 +8,16 @@ Todo código-fonte deve ser escrito em **inglês**, incluindo nomes de variávei
 
 ## Convenções de Nomenclatura
 
+### Código
+
+- Siga a convenção oficial da linguagem do projeto, definida em `docs/guidelines/stacks.md` (ex.: PEP 8 em Python, Effective Go em Go).
+- O linter/formatter configurado no projeto é a autoridade em caso de dúvida.
+- Em código existente, mantenha o padrão já usado no módulo.
+
+### Banco de Dados
+
 | Elemento                      | Padrão                              |
 |-------------------------------|-------------------------------------|
-| Classes                       | PascalCase                          |
-| Funções / métodos             | snake_case                          |
-| Variáveis                     | snake_case                          |
-| Constantes                    | UPPER_CASE                          |
-| Arquivos                      | snake_case                          |
 | Tabelas (banco de dados)      | snake_case (plural)                 |
 | Colunas (banco de dados)      | snake_case                          |
 | Índices                       | snake_case com prefixo `idx_`       |

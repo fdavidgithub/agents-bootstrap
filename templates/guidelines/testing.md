@@ -23,17 +23,12 @@ Nunca escreva código de produção sem um teste que o justifique.
 ```
 tests/
 ├── units/          → testes unitários por módulo
-│   ├── conftest.py
-│   └── test_<module_name>.py
 ├── integration/    → testes de contrato e fluxo entre componentes
-│   ├── conftest.py
-│   └── test_<flow_name>.py
 └── e2e/            → testes end-to-end contra o ambiente real
-    ├── conftest.py
-    ├── features/
-    │   └── <flow_name>.feature
-    └── test_<flow_name>.py
 ```
+
+- Os nomes dos arquivos de teste e de fixtures seguem a convenção da linguagem e do framework de testes do projeto.
+- Use esta estrutura de pastas, salvo se a convenção da linguagem definir outro local (ex.: em Go, os testes unitários ficam ao lado do código, em `<arquivo>_test.go`).
 
 ---
 
@@ -41,7 +36,7 @@ tests/
 
 ### Regras
 
-- Cada módulo deve ter um arquivo de teste correspondente em `tests/units/`.
+- Cada módulo deve ter um arquivo de teste correspondente em `tests/units/` (ou no local definido pela convenção da linguagem).
 - Testes unitários **não devem depender de serviços externos reais**.
 - Dependências externas devem ser substituídas por mocks ou stubs.
 
@@ -56,7 +51,7 @@ tests/
 ### Regras
 
 - Testam o contrato entre componentes e o fluxo completo sem dependência de infraestrutura real.
-- Utilizam fakes locais definidos em `tests/integration/conftest.py`.
+- Utilizam fakes locais definidos em `tests/integration/`.
 
 ### Fixtures Disponíveis
 
@@ -78,7 +73,7 @@ tests/
 
 - Testam o fluxo completo contra o ambiente real.
 - Requerem credenciais e arquivo de configuração de ambiente (`.env.e2e`).
-- Executados manualmente via comando dedicado (nunca junto com o `pytest` geral).
+- Executados manualmente via comando dedicado (nunca junto com a suíte geral).
 - O ambiente de teste deve estar provisionado antes de rodar.
 
 ### Ciclo de Vida

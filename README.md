@@ -6,7 +6,7 @@ Repositório de prompts, instruções e templates utilizados por agentes de IA. 
 
 Ao inicializar um repositório com este bootstrap, são criados:
 
-- `.agents-bootstrap/` — arquivos gerenciados (não versionados): `AGENTS.md`, `skills/`
+- `.agents-bootstrap/` — arquivos gerenciados (não versionados): `AGENTS.md`, `skills/`, `executors.example`
 - `AGENTS.md` — symlink para `.agents-bootstrap/AGENTS.md` (não versionado)
 - Pastas ocultas de configuração (`.claude/`, `.codex/`, `.grok/`, `.kilo/`, `.cursor/`), copiadas de `config/<tool>/` — não versionadas
 - Symlinks de skills apontando para `.agents-bootstrap/skills` — um por ferramenta: `.claude/skills`, `.agents/skills`, `.grok/skills`, `.kilo/skills` — não versionados
@@ -103,6 +103,26 @@ sem pacotes a instalar. Preços, regras do histórico e limitações estão no
 `SKILL.md`.
 
 Os testes rodam com `python3 -m unittest discover -s tests`.
+
+## Prioridade dos executores
+
+As skills `orca-pipeline` e `herdr-pipeline` escolhem quem implementa pelo
+arquivo `.agents-bootstrap/executors`, no diretório principal do projeto: uma
+linha `agente@modelo` por executor, da maior para a menor prioridade. Para
+criá-lo, copie o exemplo distribuído pelo sync e ajuste a lista:
+
+```bash
+cp .agents-bootstrap/executors.example .agents-bootstrap/executors
+```
+
+- O arquivo é local: a pasta está no `.gitignore`, e o sync não o cria nem o altera.
+- Sem o arquivo, a implementação é só do OpenCode com `opencode-go/deepseek-v4-pro`.
+- Se o executor estiver indisponível ou sem limite, o pipeline o encerra e
+  continua com o próximo, na mesma worktree. Em outros bloqueios, para e avisa.
+- Agente novo: no Orca, basta a linha, se o Orca suportar o agente e a escolha
+  de modelo. No herdr, é preciso também acrescentar o comando dele à tabela da
+  skill `herdr-pipeline`.
+- No herdr, Grok, Codex e Claude rodam sem pedir aprovação, e o Codex, sem sandbox.
 
 ## Estrutura do repositório
 

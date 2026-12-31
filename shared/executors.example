@@ -1,0 +1,16 @@
+# Prioridade dos executores (skills orca-pipeline e herdr-pipeline)
+#
+# Este arquivo é só um exemplo: o pipeline não o lê, e o sync o sobrescreve.
+# Para ativar, copie-o no diretório principal do projeto (não numa worktree):
+#
+#   cp .agents-bootstrap/executors.example .agents-bootstrap/executors
+#
+# Depois edite .agents-bootstrap/executors. Ele não é versionado, e o sync não
+# o altera. Sem ele, só o OpenCode implementa, com opencode-go/deepseek-v4-pro.
+#
+# Formato: agente@modelo, um por linha, da maior para a menor prioridade.
+
+grok@grok-4.7
+codex@gpt-6-luna
+opencode@opencode-go/deepseek-v4-pro
+claude@sonnet

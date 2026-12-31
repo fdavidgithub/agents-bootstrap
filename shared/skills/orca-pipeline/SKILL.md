@@ -1,6 +1,6 @@
 ---
 name: orca-pipeline
-description: Somente para o Claude orquestrador (sessão principal, Opus, rodando dentro do Orca) — o executor (OpenCode) e os subagentes NÃO usam esta skill. Use quando o usuário pedir para implementar uma issue que passa por planejamento: orquestra o pipeline da seção "Distribuição de Papéis entre Modelos" do AGENTS.md (Opus planeja na worktree, OpenCode implementa como worker supervisionado do Orca, Haiku verifica testes e documenta, Sonnet revisa e corrige) e entrega a PR sem merge.
+description: Somente para o Claude orquestrador (sessão principal, Opus, rodando dentro do Orca) — o executor e os subagentes NÃO usam esta skill. Use quando o usuário pedir para implementar uma issue que passa por planejamento: orquestra o pipeline da seção "Distribuição de Papéis entre Modelos" do AGENTS.md (Opus planeja na worktree, um executor da lista de prioridade implementa como worker supervisionado do Orca, Haiku verifica testes e documenta, Sonnet revisa e corrige) e entrega a PR sem merge.
 managed-by: agents-bootstrap
 source: shared/skills/orca-pipeline/SKILL.md
 ---
@@ -8,11 +8,11 @@ source: shared/skills/orca-pipeline/SKILL.md
 # orca-pipeline
 
 > **Quem usa esta skill:** somente o agente que orquestra, ou seja, a sessão
-> principal com o modelo Opus. Se você é o **executor** (OpenCode, um worker
+> principal com o modelo Opus. Se você é o **executor** (um worker
 > com IDs de Task e Dispatch no prompt) ou um **subagente** (Haiku, Sonnet),
 > **não siga esta skill**. Siga apenas o pedido que recebeu.
 
-Orquestra uma issue de ponta a ponta. O orquestrador planeja, dispara o OpenCode
+Orquestra uma issue de ponta a ponta. O orquestrador planeja, dispara o executor
 como worker supervisionado do Orca, delega verificação, documentação, revisão e
 correções a subagentes com o modelo de cada etapa e entrega a PR pronta para o
 usuário decidir o merge.
@@ -27,12 +27,11 @@ Esta skill implementa a tabela "Distribuição de Papéis entre Modelos" do
 -   O orquestrador precisa estar rodando **dentro do Orca** (um chat ou um
     terminal do Orca). É assim que o Orca acorda o orquestrador quando o worker
     termina. Fora do Orca, pare e avise o usuário.
--   `orca agent installed --json` precisa listar o id `opencode`.
--   `orca agent models --agent opencode --json` precisa listar o modelo
-    `opencode-go/deepseek-v4-pro`. Se não listar, pare e avise o usuário.
--   O OpenCode precisa poder editar arquivos e rodar comandos sem aprovação
-    interativa. Se a configuração do OpenCode tiver um bloco `permission` com
-    `ask`, o worker para num pedido que só uma pessoa pode responder.
+-   Os executores vêm da lista descrita em "Escolha do executor" (etapa 3).
+-   Cada executor precisa poder editar arquivos e rodar comandos sem aprovação
+    interativa. Se a configuração dele exigir aprovação (no OpenCode, um bloco
+    `permission` com `ask`), o worker para num pedido que só uma pessoa pode
+    responder.
 -   Os subagentes de modelo fixo são abertos pela ferramenta de agente do
     Claude, com o parâmetro de modelo (`sonnet`, `haiku`). Não é preciso
     arquivo de agente.
@@ -51,7 +50,7 @@ Esta skill implementa a tabela "Distribuição de Papéis entre Modelos" do
 | - | ----- | ---- | ------ |
 | 1 | Planejamento: worktree, linha de base dos testes, spec, plano, handoff, PR de docs | orquestrador | Opus |
 | 2 | Aprovação do plano | usuário | — |
-| 3 | Implementação | OpenCode como worker do Orca | `opencode-go/deepseek-v4-pro` |
+| 3 | Implementação | executor da lista, como worker do Orca | o da lista |
 | 4 | Conferência da entrega | orquestrador | Opus |
 | 5 | Verificação dos testes | subagente | Haiku |
 | 6 | Documentação e versão | subagente | Haiku |
@@ -113,34 +112,134 @@ Apresente o plano em linguagem simples e **espere a aprovação explícita**.
     entregável.
 -   O merge nunca faz parte do pipeline: é sempre do usuário.
 
-### 3. Implementação (OpenCode como worker do Orca)
+### 3. Implementação (executor como worker do Orca)
 
-Escreva o prompt do executor (abaixo) num arquivo fora da worktree, por exemplo
-no scratchpad da sessão, e inicie o worker **na worktree existente**:
+#### Escolha do executor
 
-```bash
-orca orchestration worker-start --environment local \
-  --agent opencode \
-  --model opencode-go/deepseek-v4-pro \
-  --worktree <seletor-worktree> \
-  --task-title "issue <issue>: implementação" \
-  --spec-file <arquivo-do-prompt> \
-  --json
+A lista de prioridade fica em `.agents-bootstrap/executors`, no **diretório
+principal** do projeto: a primeira entrada de `git worktree list --porcelain`.
+Não procure o arquivo na worktree da tarefa, porque ele não é versionado e não
+aparece lá. Uma linha por executor, da maior para a menor prioridade:
+
+```text
+# comentário
+grok@grok-4.7
+opencode@opencode-go/deepseek-v4-pro
 ```
+
+-   O agente vem antes do primeiro `@`, sem diferenciar maiúsculas de
+    minúsculas. O modelo é todo o resto. Ignore linhas vazias e iniciadas por `#`.
+-   **Sem o arquivo**, a lista é só `opencode@opencode-go/deepseek-v4-pro`.
+    Não crie o arquivo.
+-   Arquivo sem nenhuma linha válida, ou com linha sem agente ou sem modelo:
+    pare e avise o usuário antes de disparar.
+
+Leia a lista uma vez por issue e comece pela primeira linha. Cada linha é
+tentada **uma vez**, sempre com o modelo indicado nela. Passe para a próxima
+somente nestes casos:
+
+-   **Indisponível:** o agente não está instalado, não tem comando de disparo,
+    está sem login, ou o modelo não existe ou foi recusado. Uma listagem de
+    modelos que só traz `default` é inconclusiva: dispare com o modelo pedido.
+-   **Sem limite:** o próprio agente ou provedor informou limite de uso, cota
+    ou crédito esgotado. Guarde o trecho literal da mensagem. Texto parecido
+    vindo de teste, log ou código do projeto não conta. Limite de requisições
+    momentâneo, que o agente supera sozinho, também não.
+
+**O OpenCode sem limite não encerra nem mostra o erro:** fica parado, e a
+mensagem (`usage limit reached`) só vai para o log. Siga a detecção descrita em
+"Disparo".
+
+Antes de iniciar o próximo, encerre o executor atual e **confirme que ele
+parou**. Sem essa confirmação, pare e relate: nunca pode haver dois executores
+na mesma worktree. Não descarte nem faça commit do que ele deixou. O próximo
+continua na mesma worktree e branch, com o mesmo prompt.
+
+Qualquer outra causa (teste falhando, plano bloqueado, pedido de permissão,
+parada sem motivo claro) **não** troca de executor: pare e relate. Se a lista
+acabar, pare e relate o motivo de cada linha.
+
+#### Disparo
+
+1.  Confira a linha da vez: `orca agent installed --json` precisa listar o
+    agente, e `orca agent models --agent <agente> --json`, o modelo.
+2.  **Somente se o agente for `opencode`**, inicie antes do worker um vigia do
+    log, como comando em segundo plano da ferramenta de shell (o fim dele
+    acorda o orquestrador). `<provedor>` é a parte do modelo antes da `/`:
+
+    ```bash
+    tail -n0 -F ~/.local/share/opencode/log/opencode.log \
+      | grep -m1 -iE 'level=ERROR.*providerID=<provedor> .*(limit reached|quota|insufficient|credit)'
+    ```
+
+    Use o maior tempo limite que a ferramenta permitir. Se o vigia expirar com
+    o worker ainda ativo, inicie outro. Encerre-o quando o worker terminar.
+3.  Escreva o prompt do executor (abaixo) num arquivo fora da worktree, por
+    exemplo no scratchpad da sessão, e inicie o worker **na worktree existente**:
+
+    ```bash
+    orca orchestration worker-start --environment local \
+      --agent <agente> \
+      --model <modelo> \
+      --worktree <seletor-worktree> \
+      --task-title "issue <issue>: implementação" \
+      --spec-file <arquivo-do-prompt> \
+      --json
+    ```
 
 -   Não passe `--name`, `--repo`, `--base-branch` nem `--setup`. Essas flags
     criam outra worktree, e a worktree já existe.
--   Passe **sempre** `--model opencode-go/deepseek-v4-pro`, como manda o
-    `AGENTS.md`. Não omita a flag nem troque de modelo, mesmo se o disparo
-    falhar.
--   Guarde o `dispatch_id` do recibo. Se o recibo trouxer `next`, siga o que
-    ele diz.
--   Se o `worker-start` falhar, **não rode de novo**. Leia `failedStage`,
-    consulte `orca skills get orchestration --reference references/recovery-and-cleanup.md`
-    e relate ao usuário.
+-   Passe **sempre** `--model` com o modelo da linha. Não omita a flag.
+-   Guarde o `task_id` e o `dispatch_id` do recibo. Se o recibo trouxer `next`,
+    siga o que ele diz.
+-   Se o `worker-start` falhar, leia `failedStage` e consulte
+    `orca skills get orchestration --reference references/recovery-and-cleanup.md`.
+    Só passe para a próxima linha se a falha provar que o agente ou o modelo
+    está indisponível. Nos demais casos, **não rode de novo**: relate ao usuário.
 -   Atualize o card:
-    `orca worktree set --worktree <seletor-worktree> --comment "OpenCode implementando" --json`.
+    `orca worktree set --worktree <seletor-worktree> --comment "<agente> implementando" --json`.
 -   O usuário pode acompanhar o worker pela aba dele no Orca.
+
+**Troca de executor** (só nos casos de "Escolha do executor"). Se nenhum worker
+foi iniciado ainda, comece pelo passo 3:
+
+1.  Guarde a evidência: a linha do vigia ou
+    `orca orchestration worker-read --dispatch <dispatch_id> --json`. O log do
+    OpenCode é comum a todas as sessões da máquina. Confira de quem é o erro
+    com o `session.id` da linha:
+
+    ```bash
+    opencode db "select directory from session where id='<session.id>'"
+    ```
+
+    Se o diretório não for o da worktree, o erro é de outra sessão: reinicie o
+    vigia e não troque. Não use `activity: working` do `worker-show` como prova
+    de avanço: um OpenCode sem limite também aparece assim.
+2.  Se `worker-show` ainda não mostrar `liveness: exited`, rode
+    `orca orchestration worker-stop --dispatch <dispatch_id> --json` e confira
+    de novo. Com `stop_unknown` ou sem `exited`, pare e relate.
+3.  Repita os passos 1 e 2 de "Disparo" para a próxima linha, **inclusive o
+    vigia**, se ela for do OpenCode.
+4.  Inicie o próximo conforme o estado da Task:
+    -   **Nenhum worker foi iniciado** (a linha anterior foi reprovada na
+        conferência) **ou a Task terminou como `succeeded`**: use o
+        `worker-start` do passo 3 de "Disparo", com `--spec-file`.
+    -   **A Dispatch parou ou falhou**: continue na mesma Task. O prompt
+        original é reaproveitado:
+
+        ```bash
+        orca orchestration worker-start --environment local \
+          --task <task_id> --retry-of <dispatch_id> \
+          --worktree <seletor-worktree> \
+          --agent <agente> --model <modelo> --json
+        ```
+
+    O `task_id` e o `dispatch_id` do novo recibo substituem os anteriores.
+
+-   Se a escalation trouxer `closedBy: user`, foi o usuário que fechou o
+    worker: não inicie outro.
+-   Depois de três disparos seguidos que falham, o Orca bloqueia a Task. Não
+    contorne com outra Task ou Run: pare e relate.
 
 **Prompt do executor** (adapte só os campos entre `< >`):
 
@@ -160,6 +259,10 @@ Não use as skills orca-pipeline, herdr-pipeline, brainstorming nem
 writing-plans. Você implementa o plano: não o refaz, e não orquestra outros
 agentes nem inicia workers.
 
+Outro executor pode ter começado este trabalho. Antes de editar, confira
+`git log develop..HEAD`, `git status` e `git diff`. Preserve o que já está
+feito, inclusive alterações sem commit, e continue do ponto em que parou.
+
 Regras:
 - siga o AGENTS.md, as regras de commit da skill git e docs/guidelines/testing.md;
 - escreva os testes junto com o código e rode-os durante o trabalho;
@@ -169,9 +272,10 @@ Regras:
 - não atualize a versão do projeto: isso é feito em outra etapa.
 
 Ao terminar, encerre a Task com worker_done, como manda o preâmbulo da
-Dispatch, e use exatamente este bloco como relatório:
+Dispatch, e use exatamente este bloco como relatório. Use `--outcome succeeded`
+para Status concluido e `--outcome failed` para parcial ou bloqueado:
 
-=== ENTREGA OPENCODE ===
+=== ENTREGA EXECUTOR ===
 Status: concluido | parcial | bloqueado
 Commits: <hash curto — mensagem, um por linha>
 Testes: <comando exato> -> <resultado: N passaram, M falharam>
@@ -182,7 +286,8 @@ Pendências: <nenhuma | lista>
 
 **Esperar o fim:** depois do `worker-start`, **encerre o seu turno**. O Orca
 acorda o orquestrador quando o worker manda `worker_done` ou quando para sem
-ele (uma `escalation` com `stopReason`).
+ele (uma `escalation` com `stopReason`). No OpenCode, o vigia do log também
+acorda. Em qualquer parada, veja primeiro se é um caso de troca de executor.
 
 -   Não use `sleep`, laços de espera nem `orca orchestration check` em script.
     Isso esconde a mensagem do orquestrador e o Orca não tem com o que acordá-lo.
@@ -190,15 +295,15 @@ ele (uma `escalation` com `stopReason`).
     `orca orchestration worker-show --dispatch <dispatch_id> --json` e
     `orca orchestration worker-read --dispatch <dispatch_id> --json`.
 -   Se `worker-show` mostrar `observation.agentWait` (o worker está parado num
-    pedido de permissão ou numa pergunta), ou se chegar uma `escalation`,
-    **não responda por ele** nem digite no terminal dele: relate ao usuário.
+    pedido de permissão ou numa pergunta), ou se chegar uma `escalation`
+    que não seja caso de troca de executor, **não responda por ele** nem digite no terminal dele: relate ao usuário.
     Para `stopReason: lost`, confira `worker-show` antes. O agente pode ainda
     estar rodando, e liveness `unverifiable` não autoriza repetir o trabalho.
 
 ### 4. Conferência da entrega (orquestrador)
 
 1.  Leia o relatório do `worker_done` e extraia o bloco entre
-    `=== ENTREGA OPENCODE ===` e `=== FIM ENTREGA ===`. Se o relatório não
+    `=== ENTREGA EXECUTOR ===` e `=== FIM ENTREGA ===`. Se o relatório não
     trouxer o bloco, procure na saída do worker:
     `orca orchestration worker-read --dispatch <dispatch_id> --limit 400 --json`.
 2.  Confira **na fonte**, não só no relato:
@@ -207,7 +312,7 @@ ele (uma `escalation` com `stopReason`).
     -   `git -C <worktree> log --oneline develop..HEAD` bate com os commits
         relatados;
     -   nenhum commit caiu em `develop` ou no diretório principal.
-3.  Se o bloco estiver ausente, o worker tiver parado sem `worker_done`, o
+3.  Se não for caso de troca de executor e o bloco estiver ausente, o worker tiver parado sem `worker_done`, o
     status for `parcial` ou `bloqueado`, ou se a conferência divergir, **pare e
     relate ao usuário** com a saída. Não corrija a implementação por conta
     própria.
@@ -292,7 +397,9 @@ usuário.
     -   os testes com os números reais e a comparação com a linha de base;
     -   a versão;
     -   os achados corrigidos e os pendentes;
-    -   os desvios do plano.
+    -   os desvios do plano;
+    -   quem implementou (`agente@modelo`) e cada troca de executor, com o
+        motivo e o trecho da mensagem.
 
     Não declare concluído sem a verificação da etapa 5 ter passado. Não faça
     merge.
@@ -301,9 +408,9 @@ usuário.
 
 -   Uma issue, uma worktree, uma branch, uma PR, do planejamento ao fim.
 -   O orquestrador não escreve código de produção. A implementação é do
-    OpenCode, as correções são do subagente Sonnet, e a documentação e a
+    executor da lista, as correções são do subagente Sonnet, e a documentação e a
     versão são do subagente Haiku.
--   Saídas do OpenCode e dos subagentes são relatos a conferir, não fatos.
+-   Saídas do executor e dos subagentes são relatos a conferir, não fatos.
     Confira no git e nos testes antes de repassar.
 -   Fale com o worker só pelos comandos de orquestração (`orchestration send`,
     `worker-read`, `worker-show`). Nunca use `orca terminal send` no terminal

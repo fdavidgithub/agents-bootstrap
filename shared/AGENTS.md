@@ -97,7 +97,7 @@ indicados abaixo (sempre a última versão disponível de cada modelo):
 | Etapa                                                        | Ferramenta | Modelo                       |
 | ------------------------------------------------------------ | ---------- | ---------------------------- |
 | Planejamento (especificação, plano e handoff)                | Claude     | Opus                         |
-| Implementação do que foi definido na especificação, no planejamento e no handoff | OpenCode   | `opencode-go/deepseek-v4-pro` |
+| Implementação do que foi definido na especificação, no planejamento e no handoff | Executor da lista | o da lista (`.agents-bootstrap/executors`) |
 | Revisão do que foi implementado                              | Claude     | Sonnet                       |
 | Correções da implementação (a partir da revisão)             | Claude     | Sonnet                       |
 | Documentação                                                 | Claude     | Haiku                        |
@@ -107,16 +107,22 @@ Regras:
 
 -   O planejamento de uma tarefa é sempre feito pelo Claude com o modelo Opus.
 -   A implementação segue estritamente o que foi documentado pelo Claude/Opus
-    na especificação, no planejamento e no handoff, e é executada pelo OpenCode
-    sempre com o modelo `opencode-go/deepseek-v4-pro`, informado explicitamente
-    no disparo (`--model`). Não use outro modelo nem dependa do padrão
-    configurado no OpenCode. Se ele não estiver disponível, pare e avise o usuário.
+    na especificação, no planejamento e no handoff.
+-   Quem implementa é definido por `.agents-bootstrap/executors`, no diretório
+    principal do projeto: uma linha `agente@modelo` por executor, em ordem de
+    prioridade. O arquivo é local, opcional e não versionado. Sem ele, o
+    executor é o OpenCode com o modelo `opencode-go/deepseek-v4-pro`.
+-   O modelo da lista é sempre informado explicitamente no disparo. Não dependa
+    do padrão configurado na ferramenta.
+-   Só se passa ao próximo executor quando o atual está indisponível ou sem
+    limite de uso, e depois de confirmar que ele parou. Em qualquer outro
+    bloqueio, ou se a lista acabar, pare e avise o usuário.
 -   A revisão e as correções decorrentes dela são feitas pelo Claude com o modelo Sonnet.
 -   A documentação e a execução dos testes automatizados são feitas pelo Claude com o modelo Haiku.
 -   Quando houver planejamento, a orquestração dessas etapas (disparo do
-    OpenCode, verificação, documentação, revisão, correções e atualização da
+    executor, verificação, documentação, revisão, correções e atualização da
     PR) segue a skill do programa em que a sessão está rodando, usada somente
-    pelo Claude que orquestra. O executor (OpenCode) e os subagentes não a
+    pelo Claude que orquestra. O executor e os subagentes não a
     utilizam. Antes de iniciar, identifique o programa:
     -   **Orca**: existem variáveis de ambiente `ORCA_*` (por exemplo
         `ORCA_AGENT_SESSION_ID` ou `ORCA_CLI_COMMAND`) e o comando `orca`
@@ -130,7 +136,7 @@ Regras:
 
 Esta exceção só vale quando **não houver planejamento** gerado pelo Claude/Opus
 (brainstorm, documento de especificação e plano). Havendo planejamento, a
-implementação é sempre do OpenCode, conforme as regras acima.
+implementação é sempre do executor da lista, conforme as regras acima.
 
 Sem planejamento, o Claude implementa diretamente, escolhendo o modelo pela complexidade:
 
